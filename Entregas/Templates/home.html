@@ -1,0 +1,1003 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeliveryAI — Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #F8F7F4;
+      --surface: #ffffff;
+      --border: #E5E4DF;
+      --text-primary: #1C1B1A;
+      --text-secondary: #6B6A66;
+      --text-tertiary: #A09F9B;
+      --teal: #1D9E75;
+      --teal-light: #E1F5EE;
+      --teal-mid: #9FE1CB;
+      --teal-dark: #0F6E56;
+      --blue: #185FA5;
+      --blue-light: #E6F1FB;
+      --red: #993C1D;
+      --red-light: #FAECE7;
+      --amber: #BA7517;
+      --amber-light: #FAEEDA;
+      --gray-light: #F1EFE8;
+      --gray-mid: #5F5E5A;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+
+      /* NEW — animation & depth tokens */
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, .04), 0 4px 12px rgba(0, 0, 0, .04);
+      --shadow-hover: 0 4px 16px rgba(0, 0, 0, .08), 0 1px 4px rgba(0, 0, 0, .06);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ── Progress bar ── */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--teal), var(--teal-mid));
+      z-index: 9999;
+      width: 0%;
+      transition: width 0.4s var(--ease-out), opacity 0.3s;
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: 56px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 0.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.3px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .logo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--teal);
+      animation: pulse-dot 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(29, 158, 117, .4);
+      }
+
+      50% {
+        box-shadow: 0 0 0 5px rgba(29, 158, 117, 0);
+      }
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .topbar-right i {
+      font-size: 18px;
+      cursor: pointer;
+      transition: color .15s, transform .15s var(--ease-spring);
+    }
+
+    .topbar-right i:hover {
+      color: var(--text-primary);
+      transform: scale(1.15) rotate(-5deg);
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--gray-light);
+      border: 0.5px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 10px 4px 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .15s;
+    }
+
+    .user-chip:hover {
+      background: var(--border);
+    }
+
+    .user-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--teal-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--teal-dark);
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      bottom: 0;
+      width: 200px;
+      background: var(--surface);
+      border-right: 0.5px solid var(--border);
+      padding: 1.25rem 0;
+      overflow-y: auto;
+    }
+
+    .nav-section {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-tertiary);
+      padding: 1rem 1.25rem 0.4rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 1.25rem;
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      border-radius: 0 8px 8px 0;
+      margin-right: 8px;
+      transition: background .15s, color .15s, transform .1s;
+      position: relative;
+    }
+
+    .nav-item:hover {
+      background: var(--gray-light);
+      color: var(--text-primary);
+      transform: translateX(2px);
+    }
+
+    .nav-item.active {
+      color: var(--teal-dark);
+      border-left-color: var(--teal);
+      background: var(--teal-light);
+      font-weight: 500;
+    }
+
+    .nav-item i {
+      font-size: 16px;
+    }
+
+    /* ── Main ── */
+    .main {
+      margin-left: 200px;
+      margin-top: 56px;
+      padding: 2rem;
+    }
+
+    .page-title {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 0.2rem;
+    }
+
+    .page-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 1.75rem;
+    }
+
+    /* ── Metrics ── */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .metric {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow .2s var(--ease-out), transform .2s var(--ease-out);
+      cursor: default;
+
+      /* entrance */
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    .metric.visible {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity .45s var(--ease-out), transform .45s var(--ease-out),
+        box-shadow .2s var(--ease-out);
+    }
+
+    .metric:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 0.4rem;
+    }
+
+    .metric-label i {
+      font-size: 14px;
+    }
+
+    .metric-value {
+      font-size: 26px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .metric-delta {
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .delta-up {
+      color: var(--teal-dark);
+    }
+
+    .delta-down {
+      color: var(--red);
+    }
+
+    .delta-neutral {
+      color: var(--text-secondary);
+    }
+
+    /* ── Grid ── */
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow .2s var(--ease-out), transform .2s var(--ease-out);
+
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    .card.visible {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity .5s var(--ease-out), transform .5s var(--ease-out),
+        box-shadow .2s;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .card-action {
+      font-size: 12px;
+      color: var(--teal);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      transition: gap .15s var(--ease-spring);
+    }
+
+    .card-action:hover {
+      text-decoration: underline;
+      gap: 5px;
+    }
+
+    /* ── Entrega list ── */
+    .entrega-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 0.5px solid var(--border);
+      transition: background .15s, padding .15s;
+      border-radius: 8px;
+    }
+
+    .entrega-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .entrega-row:hover {
+      background: var(--gray-light);
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+
+    .ent-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      transition: transform .2s var(--ease-spring);
+    }
+
+    .entrega-row:hover .ent-icon {
+      transform: rotate(-5deg) scale(1.1);
+    }
+
+    .ent-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ent-name {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .ent-dest {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* ── Badges ── */
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 20px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-transit {
+      background: var(--blue-light);
+      color: var(--blue);
+    }
+
+    .badge-done {
+      background: var(--teal-light);
+      color: var(--teal-dark);
+    }
+
+    .badge-delay {
+      background: var(--red-light);
+      color: var(--red);
+    }
+
+    .badge-pend {
+      background: var(--gray-light);
+      color: var(--gray-mid);
+    }
+
+    /* ── Bar chart ── */
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 100px;
+      margin-top: 0.5rem;
+    }
+
+    .bar-col-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .bar-col {
+      width: 100%;
+      border-radius: 4px 4px 0 0;
+      background: var(--teal-mid);
+      cursor: default;
+      transform-origin: bottom;
+      transform: scaleY(0);
+      transition: background .2s, transform .5s var(--ease-spring);
+      position: relative;
+    }
+
+    .bar-col.animated {
+      transform: scaleY(1);
+    }
+
+    .bar-col:hover {
+      background: var(--teal);
+    }
+
+    .bar-col:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-primary);
+      color: #fff;
+      font-size: 10px;
+      white-space: nowrap;
+      padding: 3px 6px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .bar-xlabel {
+      font-size: 10px;
+      color: var(--text-tertiary);
+    }
+
+    .chart-divider {
+      height: 1px;
+      background: var(--border);
+      margin-top: 0;
+    }
+
+    /* ── Horizontal bars ── */
+    .hbar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .hbar-label {
+      width: 100px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hbar-track {
+      flex: 1;
+      background: var(--gray-light);
+      border-radius: 20px;
+      height: 7px;
+      overflow: hidden;
+    }
+
+    .hbar-fill {
+      height: 100%;
+      border-radius: 20px;
+      background: var(--teal);
+      width: 0%;
+      transition: width .8s var(--ease-out);
+    }
+
+    .hbar-count {
+      width: 28px;
+      text-align: right;
+      color: var(--text-secondary);
+    }
+
+    /* ── Previsões ── */
+    .prev-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 0.5px solid var(--border);
+      font-size: 13px;
+      transition: background .15s, padding .15s;
+      border-radius: 6px;
+    }
+
+    .prev-row:last-child {
+      border-bottom: none;
+    }
+
+    .prev-row:hover {
+      background: var(--gray-light);
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+
+    /* ── Empty state ── */
+    .empty {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .empty i {
+      font-size: 32px;
+      display: block;
+      margin-bottom: 0.5rem;
+      opacity: 0.4;
+    }
+
+    /* ── Toast ── */
+    #toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: var(--text-primary);
+      color: #fff;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
+      animation: toast-in .35s var(--ease-spring) forwards;
+      max-width: 280px;
+    }
+
+    .toast.out {
+      animation: toast-out .25s var(--ease-out) forwards;
+    }
+
+    @keyframes toast-in {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes toast-out {
+      to {
+        opacity: 0;
+        transform: translateY(6px) scale(.95);
+      }
+    }
+
+    /* ── Ripple ── */
+    .ripple-host {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(29, 158, 117, .15);
+      transform: scale(0);
+      animation: ripple-anim .5s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple-anim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .grid2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main {
+        margin-left: 0;
+      }
+
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="progress-bar"></div>
+  <div id="toast-container"></div>
+
+  <!-- ── Topbar ── -->
+  <header class="topbar">
+    <a href="{% url 'home' %}" class="logo">
+      <div class="logo-dot"></div>
+      DeliveryAI
+    </a>
+    <div class="topbar-right">
+      <i class="ti ti-bell" title="Notificações" id="btn-bell"></i>
+      <i class="ti ti-settings" title="Configurações"></i>
+      <div class="user-chip">
+        <div class="user-avatar">{{ request.user.username|default:"A"|slice:":1"|upper }}</div>
+        {{ request.user.username|default:"Admin" }}
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Sidebar ── -->
+  <nav class="sidebar">
+    <p class="nav-section">Geral</p>
+    <a href="{% url 'home' %}" class="nav-item active ripple-host">
+      <i class="ti ti-layout-dashboard"></i> Dashboard
+    </a>
+    <a href="{% url 'lista_entregas' %}" class="nav-item ripple-host">
+      <i class="ti ti-truck-delivery"></i> Entregas
+    </a>
+    <a href="{% url 'lista_produtos' %}" class="nav-item ripple-host">
+      <i class="ti ti-package"></i> Produtos
+    </a>
+    <p class="nav-section">Cadastros</p>
+    <a href="{% url 'lista_clientes' %}" class="nav-item ripple-host">
+      <i class="ti ti-users"></i> Clientes
+    </a>
+    <a href="{% url 'lista_transportadoras' %}" class="nav-item ripple-host">
+      <i class="ti ti-building-store"></i> Transportadoras
+    </a>
+    <p class="nav-section">IA</p>
+    <a href="{% url 'previsoes' %}" class="nav-item ripple-host">
+      <i class="ti ti-chart-line"></i> Previsões
+    </a>
+  </nav>
+
+  <!-- ── Main ── -->
+  <main class="main">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-sub">Visão geral das entregas — {{ hoje }}</p>
+
+    <!-- Métricas -->
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">
+          <i class="ti ti-truck-delivery" style="color:var(--teal)"></i>
+          Total de Entregas
+        </div>
+        <div class="metric-value" data-count="{{ total_entregas }}">0</div>
+        <div class="metric-delta delta-neutral">acumulado</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">
+          <i class="ti ti-clock" style="color:var(--blue)"></i>
+          Em Trânsito
+        </div>
+        <div class="metric-value" data-count="{{ em_transito }}">0</div>
+        <div class="metric-delta delta-neutral">em andamento</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">
+          <i class="ti ti-circle-check" style="color:var(--teal-dark)"></i>
+          Concluídas
+        </div>
+        <div class="metric-value" data-count="{{ concluidas }}">0</div>
+        <div class="metric-delta delta-up">entregues com sucesso</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">
+          <i class="ti ti-alert-circle" style="color:var(--red)"></i>
+          Atrasadas
+        </div>
+        <div class="metric-value" data-count="{{ atrasadas }}">0</div>
+        <div class="metric-delta delta-down">requerem atenção</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <!-- Entregas recentes -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Entregas recentes</span>
+          <a href="{% url 'lista_entregas' %}" class="card-action">Ver todas →</a>
+        </div>
+
+        {% if entregas_recentes %}
+        {% for entrega in entregas_recentes %}
+        <div class="entrega-row">
+          <div class="ent-icon" style="background:var(--teal-light);color:var(--teal-dark)">
+            <i class="ti ti-package"></i>
+          </div>
+          <div class="ent-info">
+            <div class="ent-name">Pedido #{{ entrega.id }}</div>
+            <div class="ent-dest">{{ entrega.cidade_origem }}, {{ entrega.uf_origem }} → {{ entrega.cidade_destino }},
+              {{ entrega.uf_destino }}</div>
+          </div>
+          <span class="badge badge-transit">Em trânsito</span>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty">
+          <i class="ti ti-inbox"></i>
+          Nenhuma entrega cadastrada ainda.
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Gráfico de volume -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Volume por dia (este mês)</span>
+        </div>
+        <div class="chart-bars" id="chart-bars"></div>
+        <div class="chart-divider"></div>
+        <div style="display:flex;gap:6px;margin-top:6px" id="chart-labels"></div>
+
+        <script>
+          (function () {
+            const raw = document.getElementById('volume-data');
+            const data = raw ? JSON.parse(raw.textContent) : [];
+            const bars = document.getElementById('chart-bars');
+            const lbls = document.getElementById('chart-labels');
+
+            if (!data || data.length === 0) {
+              bars.innerHTML = '<p style="font-size:12px;color:var(--text-tertiary);padding:1rem">Sem dados ainda</p>';
+              return;
+            }
+
+            const max = Math.max(...data.map(d => d.total), 1);
+            data.forEach((d, i) => {
+              const wrap = document.createElement('div');
+              wrap.className = 'bar-col-wrap';
+
+              const bar = document.createElement('div');
+              bar.className = 'bar-col';
+              bar.style.height = Math.round((d.total / max) * 90) + 'px';
+              bar.style.transitionDelay = (i * 40) + 'ms';
+              bar.setAttribute('data-tip', `${d.dia}: ${d.total}`);
+              bar.title = `${d.dia}: ${d.total} entregas`;
+              wrap.appendChild(bar);
+              bars.appendChild(wrap);
+
+              const lbl = document.createElement('div');
+              lbl.style.cssText = 'flex:1;text-align:center;font-size:10px;color:var(--text-tertiary)';
+              lbl.textContent = d.dia;
+              lbls.appendChild(lbl);
+            });
+
+            window._animateBars = () => {
+              document.querySelectorAll('.bar-col').forEach(b => b.classList.add('animated'));
+            };
+          })();
+        </script>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <!-- Top transportadoras -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Top transportadoras</span>
+        </div>
+        {% if top_transportadoras %}
+        {% for t in top_transportadoras %}
+        <div class="hbar-row">
+          <span class="hbar-label">{{ t.nome }}</span>
+          <div class="hbar-track">
+            <div class="hbar-fill" data-pct="{{ t.pct }}"></div>
+          </div>
+          <span class="hbar-count">{{ t.total }}</span>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty">
+          <i class="ti ti-building-store"></i>
+          Nenhuma transportadora cadastrada.
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Previsões IA -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Previsões de IA</span>
+          <a href="{% url 'previsoes' %}" class="card-action">Ver detalhes →</a>
+        </div>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px">
+          Dias estimados para entrega por rota
+        </p>
+        {% if previsoes %}
+        {% for p in previsoes %}
+        <div class="prev-row">
+          <span>{{ p.rota }}</span>
+          <span style="color:var(--text-secondary);font-size:12px">{{ p.dias }} dias</span>
+          <span
+            class="badge {% if p.conf == 'Alta' %}badge-done{% elif p.conf == 'Média' %}badge-pend{% else %}badge-delay{% endif %}">
+            {{ p.conf }}
+          </span>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty">
+          <i class="ti ti-brain"></i>
+          Nenhuma previsão gerada ainda.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+
+  <!-- ── Scripts ── -->
+  <script>
+    (function () {
+      /* ── Progress bar on load ── */
+      const pb = document.getElementById('progress-bar');
+      let prog = 0;
+      const tick = setInterval(() => {
+        prog += Math.random() * 18;
+        if (prog >= 90) { clearInterval(tick); prog = 90; }
+        pb.style.width = prog + '%';
+      }, 80);
+      window.addEventListener('load', () => {
+        clearInterval(tick);
+        pb.style.width = '100%';
+        setTimeout(() => { pb.style.opacity = '0'; }, 400);
+      });
+
+      /* ── Counter animation ── */
+      function animateCount(el, target, delay) {
+        const duration = 900;
+        const start = performance.now() + delay;
+        function ease(t) { return 1 - Math.pow(1 - t, 3); }
+        function frame(now) {
+          const elapsed = Math.max(0, now - start);
+          const t = Math.min(elapsed / duration, 1);
+          el.textContent = Math.round(ease(t) * target);
+          if (t < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      /* ── Intersection Observer — entrance animations ── */
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry, idx) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          el.style.transitionDelay = (idx * 60) + 'ms';
+          el.classList.add('visible');
+
+          // Counter for metrics
+          const val = el.querySelector('[data-count]');
+          if (val) animateCount(val, parseInt(val.dataset.count, 10), idx * 80);
+
+          // Horizontal bar fills
+          el.querySelectorAll('.hbar-fill').forEach(bar => {
+            setTimeout(() => { bar.style.width = bar.dataset.pct + '%'; }, 200);
+          });
+
+          // Bar chart
+          if (window._animateBars) { window._animateBars(); window._animateBars = null; }
+
+          io.unobserve(el);
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.metric, .card').forEach(el => io.observe(el));
+
+      /* ── Ripple effect ── */
+      document.querySelectorAll('.ripple-host').forEach(el => {
+        el.addEventListener('click', function (e) {
+          const r = document.createElement('span');
+          r.className = 'ripple';
+          const rect = el.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height);
+          r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - rect.left - size / 2}px;top:${e.clientY - rect.top - size / 2}px`;
+          el.appendChild(r);
+          r.addEventListener('animationend', () => r.remove());
+        });
+      });
+
+      /* ── Toast ── */
+      function showToast(msg, icon) {
+        const c = document.getElementById('toast-container');
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.innerHTML = `<i class="ti ti-${icon || 'info-circle'}" style="font-size:16px;flex-shrink:0"></i>${msg}`;
+        c.appendChild(t);
+        setTimeout(() => {
+          t.classList.add('out');
+          t.addEventListener('animationend', () => t.remove());
+        }, 3200);
+      }
+
+      /* ── Bell notification ── */
+      document.getElementById('btn-bell').addEventListener('click', () => {
+        showToast('Nenhuma notificação nova.', 'bell');
+      });
+
+      /* ── Greet toast on load ── */
+      window.addEventListener('load', () => {
+        setTimeout(() => showToast('Dashboard atualizado.', 'circle-check'), 900);
+      });
+    })();
+  </script>
+
+</body>
+
+</html>
